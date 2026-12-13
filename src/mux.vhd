@@ -9,15 +9,16 @@ entity mux is
       sel_w: integer :=3
     );
     Port (
-           ins    : IN    STD_LOGIC_vector(2*5-1 downto 0);
-           sel    : IN    STD_LOGIC_vector(in_n - 1 downto 0);
-           dehors    : out    STD_LOGIC_vector(in_w-1 downto 0));
+           ins : in std_logic_vector(in_w*in_n - 1 downto 0);
+           sel      : IN    STD_LOGIC_vector(sel_w - 1 downto 0);
+           dehors   : out   STD_LOGIC_vector(in_w-1 downto 0));
 end mux;
 
 architecture Behavioral of mux is
   signal n: integer range 0 to 50;
 begin
   n <= to_integer(unsigned(sel));
-  dehors <= ins(n*in_w+in_w-1 downto n*in_w);
+  --dehors <= ins(n*in_w+in_w-1 downto n*in_w);
+  dehors <= ins(in_w*in_n - 1 - n*in_w downto in_w*in_n - in_w - n*in_w);
 end Behavioral;
 

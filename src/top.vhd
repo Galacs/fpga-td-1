@@ -1,0 +1,94 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity top is port (
+    leds  :   out std_logic_vector(1 downto 0);
+    sels   :   in std_logic_vector(2 downto 0);
+    sel_leds  :   out std_logic_vector(2 downto 0);
+    rst  :   in STD_LOGIC;
+    clk  :   IN  STD_LOGIC);
+end entity;
+
+architecture Behavioral of top is
+    component mux
+        generic (
+          in_w: integer;
+          in_n: integer;
+          sel_w: integer
+        );
+        Port (
+               ins : in std_logic_vector(in_w*in_n - 1 downto 0);
+               sel      : IN    STD_LOGIC_vector(sel_w - 1 downto 0);
+               dehors   : out   STD_LOGIC_vector(in_w-1 downto 0)
+        );
+    end component;
+    signal leds_i  :  std_logic_vector(1 downto 0);
+begin
+  mux_1 : mux
+    generic map (
+      in_w => 2,
+      in_n => 5,
+      sel_w => 3
+    )
+    port map (
+      sel => sels,
+      ins => "1101000000",
+      dehors => leds_i
+    );
+
+    leds <= not leds_i;
+    sel_leds <= not sels;
+end architecture;
+
+
+--library IEEE;
+--use IEEE.STD_LOGIC_1164.ALL;
+--use IEEE.NUMERIC_STD.ALL;
+
+--entity top is port (
+--    led  :   out STD_LOGIC;
+--    rst  :   in STD_LOGIC;
+--    clk  :   IN  STD_LOGIC);
+--end entity;
+
+--architecture Behavioral of top is
+--    component Gowin_CLKDIV
+--        port (
+--            clkout: out std_logic;
+--            hclkin: in std_logic;
+--            resetn: in std_logic
+--        );
+--end component;
+--    signal a: integer range 0 to (50000000/8)/8 := 0;
+--    signal led_i: std_logic := '0';
+--    signal clk_i: std_logic;
+--    signal clk_ii: std_logic;
+--begin
+
+--    div: Gowin_CLKDIV
+--        port map (
+--            clkout => clk_i,
+--            hclkin => clk,
+--            resetn => rst
+--        );
+--    divv: Gowin_CLKDIV
+--        port map (
+--            clkout => clk_ii,
+--            hclkin => clk_i,
+--            resetn => rst
+--        );
+
+--    process (clk_ii)
+--    begin
+--        if rising_edge(clk_ii) then
+--            if a = (50000000/8)/8 then
+--                a <= 0;
+--                led_i <= not led_i;
+--            else
+--                a <= a + 1;
+--            end if;
+--        end if;
+--    end process;
+--    led <= led_i;
+--end architecture;
