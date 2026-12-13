@@ -5,6 +5,8 @@
     <Version>5</Version>
     <Device name="GW5A-25A" pn="GW5A-LV25MG121NC1/I0">gw5a25a-002</Device>
     <FileList>
+        <File path="src/ami.vhd" type="file.vhdl" enable="1"/>
+        <File path="src/fm.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_clkdiv/gowin_clkdiv.vhd" type="file.vhdl" enable="1"/>
         <File path="src/mux.vhd" type="file.vhdl" enable="1"/>
         <File path="src/nrz.vhd" type="file.vhdl" enable="1"/>
