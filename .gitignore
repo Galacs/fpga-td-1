@@ -1,0 +1,17 @@
+# Gowin build output
+impl/
+*.gprj.user
+*.fs
+*.bin
+*.rpt
+*.log
+*.pnr
+*.sdf
+*.sad
+
+# simulation
+sim_build/
+__pycache__/
+results.xml
+*.vvp
+*.vcd
