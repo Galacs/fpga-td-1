@@ -15,3 +15,9 @@ __pycache__/
 results.xml
 *.vvp
 *.vcd
+*.ghw
+*.fst
+
+# GHDL leftovers from the cocotb Makefile flow (workspace root = tb/)
+e~*.o
+tb/nrz
