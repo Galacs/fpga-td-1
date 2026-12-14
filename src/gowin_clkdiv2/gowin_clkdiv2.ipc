@@ -1,0 +1,10 @@
+[General]
+file=gowin_clkdiv2
+ipc_version=4
+module=Gowin_CLKDIV2
+target_device=gw5a25a-002
+type=clock_clkdiv2
+version=1.0
+
+[Config]
+Language=1

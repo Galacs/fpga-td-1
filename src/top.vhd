@@ -7,6 +7,8 @@ entity top is port (
     sels   :   in std_logic_vector(2 downto 0);
     sel_leds  :   out std_logic_vector(2 downto 0);
     rst  :   in STD_LOGIC;
+    h2_clk_led  :   OUt std_logic;
+    h1_clk_led  :   OUt std_logic;
     clk  :   IN  STD_LOGIC);
 end entity;
 
@@ -23,7 +25,21 @@ architecture Behavioral of top is
                dehors   : out   STD_LOGIC_vector(in_w-1 downto 0)
         );
     end component;
+    component Gowin_CLKDIV22
+        port (
+            clkout: out std_logic;
+            hclkin: in std_logic;
+            resetn: in std_logic
+        );
+    end component;
+    component div_batard
+        port (
+        clk_batard  :   out std_logic;
+        clk       :   IN  STD_LOGIC);
+    end component;
     signal leds_i  :  std_logic_vector(1 downto 0);
+    signal clk_i    :   std_logic;
+    signal clk_ii    :   std_logic;
 begin
   mux_1 : mux
     generic map (
@@ -37,8 +53,23 @@ begin
       dehors => leds_i
     );
 
+  div_batard_1 : div_batard
+    port map (
+      clk => clk,
+      clk_batard => clk_i
+    );
+
+    div_2: Gowin_CLKDIV22
+    port map (
+        clkout => clk_ii,
+        hclkin => clk_i,
+        resetn => '1'
+    );
+
     leds <= not leds_i;
     sel_leds <= not sels;
+    h2_clk_led <= clk_i;
+    h1_clk_led <= clk_ii;
 end architecture;
 
 
