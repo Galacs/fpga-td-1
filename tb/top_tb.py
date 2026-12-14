@@ -108,10 +108,11 @@ async def _check_ami(dut, h1, D, ami):
 
     # Reset AMI to a known state (c_prev = '0'), then release after an h1
     # falling edge so the next rising edge uses the sampled data value.
-    dut.rst.value = 1
+    # The board reset is active-low while AMI's rst port is active-high.
+    dut.rst.value = 0
     await FallingEdge(h1)
     await Timer(1, unit="ns")
-    dut.rst.value = 0
+    dut.rst.value = 1
 
     c_prev = 0
     d_next = int(D.value)
@@ -145,10 +146,11 @@ async def _check_fm(dut, h2, D, fm):
     await Timer(80, unit="ns")
 
     # Reset FM to a known state, then release after an h2 falling edge.
-    dut.rst.value = 1
+    # The board reset is active-low while FM's rst port is active-high.
+    dut.rst.value = 0
     await FallingEdge(h2)
     await Timer(1, unit="ns")
-    dut.rst.value = 0
+    dut.rst.value = 1
 
     a0 = 1
     c_prev = 0
@@ -212,14 +214,14 @@ async def test_top_encoder_selection_and_levels(dut):
     """Check selector mapping, voltage levels and encoder behaviour."""
     dut.clk.value = 0
     dut.sels.value = 0
-    dut.rst.value = 1
+    dut.rst.value = 0  # board reset is active-low
 
     await Timer(5, unit="ns")
     cocotb.start_soon(_clock_gen(dut))
 
     # Hold reset long enough for several h1 periods, then release it.
     await Timer(200, unit="ns")
-    dut.rst.value = 0
+    dut.rst.value = 1
     await Timer(200, unit="ns")
 
     h1 = dut.h1_clk_led

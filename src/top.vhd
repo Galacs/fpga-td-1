@@ -124,7 +124,7 @@ begin
     port map (
       data => D,
       h1 => clk_ii,
-      rst => rst,
+      rst => not rst,
       a1 => ami_A(1),
       a0 => ami_A(0)
     );
@@ -132,7 +132,7 @@ begin
     port map (
       data => D,
       h2 => clk_i,
-      rst => rst,
+      rst => not rst,
       a1 => fm_A(1),
       a0 => fm_A(0)
     );
