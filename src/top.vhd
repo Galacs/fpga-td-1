@@ -55,12 +55,34 @@ architecture Behavioral of top is
 		A0m, A1m  : out std_logic
 	);
     end component;
+    component nrzi
+        port (
+            h1     : in std_logic;
+            dehors : out std_logic_vector(1 downto 0);
+            d      : in std_logic
+        );
+    end component;
+    component ami
+        port (
+            data, h1, rst : in std_logic;
+            a1, a0        : out std_logic
+        );
+    end component;
+    component fm
+        port (
+            data, h2, rst : in std_logic;
+            a1, a0        : out std_logic
+        );
+    end component;
     signal leds_i  :  std_logic_vector(1 downto 0);
     signal clk_i    :   std_logic;
     signal clk_ii    :   std_logic;
     signal D    :   std_logic;
     signal nrz_A:   std_logic_vector(1 downto 0);
     signal man_A:   std_logic_vector(1 downto 0);
+    signal nrzi_A:  std_logic_vector(1 downto 0);
+    signal ami_A:   std_logic_vector(1 downto 0);
+    signal fm_A:    std_logic_vector(1 downto 0);
 begin
   mux_1 : mux
     generic map (
@@ -70,7 +92,7 @@ begin
     )
     port map (
       sel => sels,
-      ins => nrz_A & man_A & "000000",
+      ins => nrz_A & nrzi_A & ami_A & fm_A & man_A,
       dehors => leds_i
     );
 
@@ -91,6 +113,28 @@ begin
       h2 => clk_i,
       a0m => man_A(0),
       a1m => man_A(1)
+    );
+  nrzi_1 : nrzi
+    port map (
+      h1 => clk_ii,
+      d => D,
+      dehors => nrzi_A
+    );
+  ami_1 : ami
+    port map (
+      data => D,
+      h1 => clk_ii,
+      rst => rst,
+      a1 => ami_A(1),
+      a0 => ami_A(0)
+    );
+  fm_1 : fm
+    port map (
+      data => D,
+      h2 => clk_i,
+      rst => rst,
+      a1 => fm_A(1),
+      a0 => fm_A(0)
     );
 
     div_2: Gowin_CLKDIV22
