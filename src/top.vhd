@@ -49,11 +49,18 @@ architecture Behavioral of top is
         dehors  :   out std_logic_vector(1 downto 0);
         d       :   IN  STD_LOGIC);
     end component;
+    component man
+	port (
+		d, h1, h2 : in std_logic;
+		A0m, A1m  : out std_logic
+	);
+    end component;
     signal leds_i  :  std_logic_vector(1 downto 0);
     signal clk_i    :   std_logic;
     signal clk_ii    :   std_logic;
     signal D    :   std_logic;
     signal nrz_A:   std_logic_vector(1 downto 0);
+    signal man_A:   std_logic_vector(1 downto 0);
 begin
   mux_1 : mux
     generic map (
@@ -63,7 +70,7 @@ begin
     )
     port map (
       sel => sels,
-      ins => nrz_A & "01000000",
+      ins => nrz_A & man_A & "000000",
       dehors => leds_i
     );
 
@@ -76,6 +83,14 @@ begin
     port map (
       d => D,
       dehors => nrz_A
+    );
+  man_1 : man
+    port map (
+      d => D,
+      h1 => clk_ii,
+      h2 => clk_i,
+      a0m => man_A(0),
+      a1m => man_A(1)
     );
 
     div_2: Gowin_CLKDIV22
