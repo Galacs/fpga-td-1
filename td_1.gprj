@@ -12,6 +12,7 @@
         <File path="src/gowin_clkdiv/gowin_clkdiv.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_clkdiv2/gowin_clkdiv2.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_clkdiv22/gowin_clkdiv22.vhd" type="file.vhdl" enable="1"/>
+        <File path="src/man.vhd" type="file.vhdl" enable="1"/>
         <File path="src/mux.vhd" type="file.vhdl" enable="1"/>
         <File path="src/nrz.vhd" type="file.vhdl" enable="1"/>
         <File path="src/nrzi.vhd" type="file.vhdl" enable="1"/>
