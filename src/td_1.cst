@@ -5,8 +5,10 @@
 //Part Number: GW5A-LV25MG121NC1/I0
 //Device: GW5A-25
 //Device Version: A
-//Created Time: Mon 12 14 08:32:12 2026
+//Created Time: Mon 12 14 09:03:13 2026
 
+IO_LOC "d_led" C10;
+IO_PORT "d_led" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
 IO_LOC "h1_clk_led" A10;
 IO_PORT "h1_clk_led" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
 IO_LOC "h2_clk_led" A11;

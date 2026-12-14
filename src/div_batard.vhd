@@ -14,7 +14,7 @@ begin
     process (clk)
     begin
         if rising_edge(clk) then
-            if a = 50000000 then
+            if a = 50000000/10 then
                 a <= 0;
                 clk_i <= not clk_i;
             else

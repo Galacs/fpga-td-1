@@ -85,7 +85,7 @@ begin
     sel_leds <= not sels;
     h2_clk_led <= clk_i;
     h1_clk_led <= clk_ii;
-    d_led <= D;
+    d_led <= not D;
 end architecture;
 
 
