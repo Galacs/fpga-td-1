@@ -10,16 +10,14 @@ entity nrzi is
 end nrzi;
 
 architecture Behavioral of nrzi is
-  signal dehors_i: std_logic := 'U';
+  signal dehors_i: std_logic := '0';
 begin
   process(h1)
   begin
-    if rising_edge(h1) then
-      if (dehors_i = 'U') then
-        dehors_i <= d;
-      else
-        dehors_i <= not dehors_i;
-      end if;
+    if falling_edge(h1) then
+        if (d = '0') then
+            dehors_i <= not dehors_i;
+        end if;
     end if;
   end process;
 dehors <= dehors_i & '0';
