@@ -21,3 +21,4 @@ results.xml
 # GHDL leftovers from the cocotb Makefile flow (workspace root = tb/)
 e~*.o
 tb/nrz
+tb/nrzi
