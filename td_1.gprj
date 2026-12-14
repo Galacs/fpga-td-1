@@ -18,5 +18,6 @@
         <File path="src/nrzi.vhd" type="file.vhdl" enable="1"/>
         <File path="src/top.vhd" type="file.vhdl" enable="1"/>
         <File path="src/td_1.cst" type="file.cst" enable="1"/>
+        <File path="src/td_1.sdc" type="file.sdc" enable="1"/>
     </FileList>
 </Project>
