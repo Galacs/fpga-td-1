@@ -8,6 +8,7 @@
         <File path="src/ami.vhd" type="file.vhdl" enable="1"/>
         <File path="src/div_batard.vhd" type="file.vhdl" enable="1"/>
         <File path="src/fm.vhd" type="file.vhdl" enable="1"/>
+        <File path="src/generator.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_clkdiv/gowin_clkdiv.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_clkdiv2/gowin_clkdiv2.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_clkdiv22/gowin_clkdiv22.vhd" type="file.vhdl" enable="1"/>

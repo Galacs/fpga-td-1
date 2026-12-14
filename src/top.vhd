@@ -9,6 +9,7 @@ entity top is port (
     rst  :   in STD_LOGIC;
     h2_clk_led  :   OUt std_logic;
     h1_clk_led  :   OUt std_logic;
+    d_led  :   OUt std_logic;
     clk  :   IN  STD_LOGIC);
 end entity;
 
@@ -37,9 +38,16 @@ architecture Behavioral of top is
         clk_batard  :   out std_logic;
         clk       :   IN  STD_LOGIC);
     end component;
+    component generator
+        port (
+          R, H1 : in std_logic;
+          D : out std_logic
+          );
+    end component;
     signal leds_i  :  std_logic_vector(1 downto 0);
     signal clk_i    :   std_logic;
     signal clk_ii    :   std_logic;
+    signal D    :   std_logic;
 begin
   mux_1 : mux
     generic map (
@@ -66,10 +74,18 @@ begin
         resetn => '1'
     );
 
+    gen_v: generator
+    port map (
+        H1 => clk_ii,
+        R => '0',
+        D => D
+    );
+
     leds <= not leds_i;
     sel_leds <= not sels;
     h2_clk_led <= clk_i;
     h1_clk_led <= clk_ii;
+    d_led <= D;
 end architecture;
 
 
