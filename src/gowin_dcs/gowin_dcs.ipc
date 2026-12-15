@@ -1,0 +1,12 @@
+[General]
+file=gowin_dcs
+ipc_version=4
+module=Gowin_DCS
+target_device=gw5a25a-002
+type=clock_dcs
+version=1.0
+
+[Config]
+DCS_Mode=RISING
+Glitchless_Mode=true
+Language=1
