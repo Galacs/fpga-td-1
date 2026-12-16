@@ -39,12 +39,12 @@ MAN_H2_CYCLES = 128
 
 
 async def _clock_gen(dut):
-    """10 ns board clock; the simulation stubs give h2 = clk/2, h1 = clk/4."""
+    """50 MHz board clock for the PLL input (the simulation PLL is free-running)."""
     while True:
         dut.clk.value = 1
-        await Timer(5, unit="ns")
+        await Timer(10, unit="ns")
         dut.clk.value = 0
-        await Timer(5, unit="ns")
+        await Timer(10, unit="ns")
 
 
 def _resolve(dut, name):
@@ -209,11 +209,58 @@ async def _check_manchester(dut, h2, h1, D, man):
         assert int(man.value) == expected
 
 
+async def _check_clock_mux(dut):
+    """Check the binary nclk_mux_sel decoding and DCS clock routing."""
+    base_sel = _resolve(dut, "base_mux_sel")
+    pll_sel = _resolve(dut, "pll_mux_sel")
+    clk_i = _resolve(dut, "clk_i")
+
+    sources = {
+        "clk_1hz": _resolve(dut, "clk_1hz"),
+        "clk_4hz": _resolve(dut, "clk_4hz"),
+        "clk_100": _resolve(dut, "pll_clk0"),
+        "clk_200": _resolve(dut, "pll_clk1"),
+        "clk_400": _resolve(dut, "pll_clk2"),
+        "clk_800": _resolve(dut, "pll_clk3"),
+    }
+
+    cases = [
+        (0,  0b0001, 0b0001, "clk_1hz"),
+        (1,  0b0010, 0b0001, "clk_4hz"),
+        (2,  0b0100, 0b0001, "clk_100"),
+        (3,  0b0100, 0b0010, "clk_200"),
+        (4,  0b0100, 0b0100, "clk_400"),
+        (5,  0b0100, 0b1000, "clk_800"),
+        (6,  0b0001, 0b0001, "clk_1hz"),
+        (15, 0b0001, 0b0001, "clk_1hz"),
+    ]
+
+    for code, expected_base, expected_pll, source_name in cases:
+        dut.nclk_mux_sel.value = code
+        await Timer(2, unit="ns")
+
+        assert int(base_sel.value) == expected_base, (
+            f"nclk_mux_sel={code}: base_mux_sel={int(base_sel.value):04b}, "
+            f"expected {expected_base:04b}"
+        )
+        assert int(pll_sel.value) == expected_pll, (
+            f"nclk_mux_sel={code}: pll_mux_sel={int(pll_sel.value):04b}, "
+            f"expected {expected_pll:04b}"
+        )
+        assert int(clk_i.value) == int(sources[source_name].value), (
+            f"nclk_mux_sel={code}: clk_i does not follow {source_name}"
+        )
+
+    dut.nclk_mux_sel.value = 2
+    dut._log.info("Clock mux selection checks passed")
+
+
 @cocotb.test()
 async def test_top_encoder_selection_and_levels(dut):
     """Check selector mapping, voltage levels and encoder behaviour."""
     dut.clk.value = 0
     dut.sels.value = 0
+    dut.nclk_mux_sel.value = 2  # select PLL clkout0 for the encoder tests
     dut.rst.value = 0  # board reset is active-low
 
     await Timer(5, unit="ns")
@@ -276,5 +323,6 @@ async def test_top_encoder_selection_and_levels(dut):
     await _check_ami(dut, h1, D, encoders["ami_A"])
     await _check_fm(dut, h2, D, encoders["fm_A"])
     await _check_manchester(dut, h2, h1, D, encoders["man_A"])
+    await _check_clock_mux(dut)
 
     dut._log.info("All encoder behaviour checks passed")

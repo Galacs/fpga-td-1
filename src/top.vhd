@@ -37,9 +37,14 @@ architecture Behavioral of top is
         );
     end component;
     component div_batard
+        generic (
+            CLK_FREQ_HZ : integer
+        );
         port (
-        clk_batard  :   out std_logic;
-        clk       :   IN  STD_LOGIC);
+            clk_1hz : out std_logic;
+            clk_4hz : out std_logic;
+            clk     : in  std_logic
+        );
     end component;
     component generator
         port (
@@ -77,9 +82,38 @@ architecture Behavioral of top is
             a1, a0        : out std_logic
         );
     end component;
+    component Gowin_PLL
+        port (
+            clkin: in std_logic;
+            clkout0: out std_logic;
+            clkout1: out std_logic;
+            clkout2: out std_logic;
+            clkout3: out std_logic;
+            mdclk: in std_logic
+        );
+    end component;
+    component Gowin_DCS
+        port (
+            clkout: out std_logic;
+            clksel: in std_logic_vector(3 downto 0);
+            clkin0: in std_logic;
+            clkin1: in std_logic;
+            clkin2: in std_logic;
+            clkin3: in std_logic
+        );
+    end component;
     signal leds_i  :  std_logic_vector(1 downto 0);
     signal clk_i    :   std_logic;
     signal clk_ii    :   std_logic;
+    signal pll_clk0 :   std_logic;
+    signal pll_clk1 :   std_logic;
+    signal pll_clk2 :   std_logic;
+    signal pll_clk3 :   std_logic;
+    signal pll_clk_sel : std_logic;
+    signal clk_1hz  :   std_logic;
+    signal clk_4hz  :   std_logic;
+    signal base_mux_sel : std_logic_vector(3 downto 0);
+    signal pll_mux_sel  : std_logic_vector(3 downto 0);
     signal D    :   std_logic;
     signal nrz_A:   std_logic_vector(1 downto 0);
     signal man_A:   std_logic_vector(1 downto 0);
@@ -99,11 +133,71 @@ begin
       dehors => leds_i
     );
 
-  div_batard_1 : div_batard
+  pll_inst : Gowin_PLL
     port map (
-      clk => clk,
-      clk_batard => clk_i
+      clkin => clk,
+      clkout0 => pll_clk0,
+      clkout1 => pll_clk1,
+      clkout2 => pll_clk2,
+      clkout3 => pll_clk3,
+      mdclk => clk
     );
+
+  div_batard_1 : div_batard
+    generic map (
+      CLK_FREQ_HZ => 100000000
+    )
+    port map (
+      clk => pll_clk0,
+      clk_1hz => clk_1hz,
+      clk_4hz => clk_4hz
+    );
+
+  pll_clk_mux : Gowin_DCS
+    port map (
+      clkout => pll_clk_sel,
+      clksel => pll_mux_sel,
+      clkin0 => pll_clk0,
+      clkin1 => pll_clk1,
+      clkin2 => pll_clk2,
+      clkin3 => pll_clk3
+    );
+
+  base_clk_mux : Gowin_DCS
+    port map (
+      clkout => clk_i,
+      clksel => base_mux_sel,
+      clkin0 => clk_1hz,
+      clkin1 => clk_4hz,
+      clkin2 => pll_clk_sel,
+      clkin3 => clk_1hz
+    );
+
+  process (nclk_mux_sel)
+  begin
+    base_mux_sel <= "0001"; -- default: 1 Hz
+    pll_mux_sel  <= "0001"; -- default: PLL clkout0
+    case nclk_mux_sel is
+      when "0000" =>                 -- 1 Hz
+        base_mux_sel <= "0001";
+      when "0001" =>               -- 4 Hz
+        base_mux_sel <= "0010";
+      when "0010" =>              -- PLL clkout0: 100 MHz
+        base_mux_sel <= "0100";
+        pll_mux_sel  <= "0001";
+      when "0011" =>              -- PLL clkout1: 200 MHz
+        base_mux_sel <= "0100";
+        pll_mux_sel  <= "0010";
+      when "0100" =>               -- PLL clkout2: 400 MHz
+        base_mux_sel <= "0100";
+        pll_mux_sel  <= "0100";
+      when "0101" =>              -- PLL clkout3: 800 MHz
+        base_mux_sel <= "0100";
+        pll_mux_sel  <= "1000";
+      when others =>              -- default: 1 Hz
+        base_mux_sel <= "0001";
+    end case;
+  end process;
   nrz_1 : nrz
     port map (
       d => D,
