@@ -10,6 +10,7 @@ entity top is port (
     h2_clk_led  :   OUt std_logic;
     h1_clk_led  :   OUt std_logic;
     d_led  :   OUt std_logic;
+    outs_p: out std_logic_vector(4 downto 0);
     clk  :   IN  STD_LOGIC);
 end entity;
 
@@ -156,6 +157,7 @@ begin
     h2_clk_led <= clk_i;
     h1_clk_led <= clk_ii;
     d_led <= not D;
+    outs_p <= clk_i & clk_ii & D & leds_i;
 end architecture;
 
 
