@@ -11,6 +11,8 @@ entity top is port (
     h1_clk_led  :   OUt std_logic;
     d_led  :   OUt std_logic;
     outs_p: out std_logic_vector(4 downto 0);
+    gnds    :   out std_logic_vector(3 downto 0);
+    nclk_mux_sel    :   in std_logic_vector(3 downto 0);
     clk  :   IN  STD_LOGIC);
 end entity;
 
@@ -158,6 +160,7 @@ begin
     h1_clk_led <= clk_ii;
     d_led <= not D;
     outs_p <= clk_i & clk_ii & D & leds_i;
+    gnds <= (others => '0');
 end architecture;
 
 
